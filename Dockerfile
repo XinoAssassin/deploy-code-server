@@ -59,8 +59,9 @@ RUN set -eux; \
         -o "/tmp/${node_archive}"; \
     curl -fsSL "https://nodejs.org/dist/${node_version}/SHASUMS256.txt" \
         -o /tmp/SHASUMS256.txt; \
-    awk -v file="$node_archive" '$2 == file { print }' /tmp/SHASUMS256.txt \
-        | sha256sum -c -; \
+    (cd /tmp \
+        && awk -v file="$node_archive" '$2 == file { print }' SHASUMS256.txt \
+            | sha256sum -c -); \
     tar -xJf "/tmp/${node_archive}" \
         -C /usr/local \
         --strip-components=1 \
