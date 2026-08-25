@@ -1,4 +1,4 @@
-# deploy-code-server
+# Code Server with Tools
 
 A personal development environment image based on the official [`ghcr.io/coder/code-server`](https://github.com/coder/code-server) image, with Node.js 24, Claude Code, and a practical set of CLI tools for daily development and coding agents.
 
