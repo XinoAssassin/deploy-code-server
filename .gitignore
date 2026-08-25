@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+
+data/*
+!data/config/
+!data/config/.gitkeep
+!data/local/
+!data/local/.gitkeep
+
+workspace/*
+!workspace/.gitkeep
+
+*.log
+.DS_Store
+Thumbs.db
