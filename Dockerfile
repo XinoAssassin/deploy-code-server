@@ -60,7 +60,6 @@ RUN install_home="$(mktemp -d)" \
 COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 COPY --from=node-runtime /usr/local/bin/npm /usr/local/bin/npm
 COPY --from=node-runtime /usr/local/bin/npx /usr/local/bin/npx
-COPY --from=node-runtime /usr/local/bin/corepack /usr/local/bin/corepack
 COPY --from=node-runtime /usr/local/lib/node_modules/ /usr/local/lib/node_modules/
 COPY --from=node-runtime /usr/local/include/node/ /usr/local/include/node/
 
@@ -68,8 +67,9 @@ COPY --from=node-runtime /usr/local/include/node/ /usr/local/include/node/
 ENV NPM_CONFIG_PREFIX=/home/coder/.local \
     PATH=/home/coder/.local/bin:${PATH}
 
-# Enable the pnpm and Yarn shims, then verify the Node.js toolchain during the build.
-RUN corepack enable \
+# Install Corepack, enable the pnpm and Yarn shims, and verify the Node.js toolchain.
+RUN npm install --global --prefix /usr/local --no-audit --no-fund corepack@latest \
+    && corepack enable \
     && node --version \
     && npm --version \
     && npx --version \
