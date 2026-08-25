@@ -1,5 +1,5 @@
 # Use the official Node.js image as the source for the Node.js toolchain.
-FROM node:24-trixie AS node-runtime
+FROM node:26-trixie AS node-runtime
 
 # Preserve the users, entrypoint, and runtime environment from the official code-server image.
 FROM ghcr.io/coder/code-server:latest
