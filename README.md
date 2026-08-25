@@ -9,22 +9,29 @@ This repository is responsible only for the **image definition and automated pub
 ### Base environment
 
 - Base image: `ghcr.io/coder/code-server:latest`
-- Node.js toolchain source: `node:24-trixie`
+- Node.js source: the latest official Linux binary from the Node.js 24 release line
 - GitHub Actions build platform: `linux/amd64`
 - Default working directory: `/home/coder`
 - Runtime user: the `coder` user inherited from code-server
 
 ### Node.js
 
-The following components are copied from the official Node.js image:
+The latest Node.js release from the selected major version is downloaded directly from `nodejs.org` during the image build. The archive is checked against the official `SHASUMS256.txt` before it is extracted into `/usr/local`.
+
+The default major version is:
+
+```dockerfile
+ARG NODE_MAJOR=24
+```
+
+The official archive provides:
 
 - `node`
 - `npm`
 - `npx`
-- `corepack`
 - Node.js headers for native modules
 
-Corepack is enabled during the build. Projects can select a pnpm or Yarn version with the `packageManager` field in `package.json`:
+Corepack is installed separately from npm and enabled during the build. Projects can select a pnpm or Yarn version with the `packageManager` field in `package.json`:
 
 ```json
 {
@@ -110,7 +117,7 @@ The Debian packages `fd-find` and `bat` provide the commands `fdfind` and `batca
 
 ## Local build
 
-Build the image with the default Claude Code `stable` channel:
+Build the image with Node.js 24 and the default Claude Code `stable` channel:
 
 ```bash
 docker build --pull \
@@ -127,7 +134,7 @@ docker build --pull \
   .
 ```
 
-`CLAUDE_CODE_CHANNEL` can also be set to an explicit version supported by the Claude Code installer for more reproducible builds.
+`NODE_MAJOR` selects the Node.js release line, while `CLAUDE_CODE_CHANNEL` can be set to a channel or explicit version supported by the Claude Code installer.
 
 ## Local run example
 
@@ -200,7 +207,7 @@ For scheduled runs, the workflow calculates a fingerprint from the digest of eve
 
 - The image is rebuilt when a base-image digest changes.
 - The build is skipped when the base images have not changed.
-- A no-cache build is forced every Monday to refresh Claude Code and Debian packages.
+- A no-cache build is forced every Monday to refresh Node.js, Claude Code, and Debian packages.
 
 The workflow builds only:
 
@@ -262,14 +269,13 @@ If `/home/coder/.local` is replaced by a volume mount, install extensions idempo
 
 ### Update base images
 
-The Dockerfile currently tracks:
+The Dockerfile currently tracks the following base image:
 
 ```text
-node:24-trixie
 ghcr.io/coder/code-server:latest
 ```
 
-GitHub Actions detects digest changes for both images. For fully reproducible builds, replace floating tags with explicit versions or image digests.
+Node.js is downloaded from the official Node.js release archive using `NODE_MAJOR=24`. Scheduled no-cache builds retrieve the latest release in that major line. For fully reproducible builds, replace the floating code-server tag with an explicit digest and change the Node.js build argument to an explicitly pinned version strategy.
 
 ## Security and persistence
 

@@ -90,7 +90,7 @@ jobs:
           force_rebuild=false
           should_build=true
 
-          # Rebuild without cache every Monday UTC so APT packages and Claude Code are refreshed.
+          # Rebuild without cache every Monday UTC so Node.js, APT packages, and Claude Code are refreshed.
           if [[ "$GITHUB_EVENT_NAME" == "schedule" && "$(date -u +%u)" == "1" ]]; then
             force_rebuild=true
           elif [[ "$GITHUB_EVENT_NAME" == "schedule" ]] && \

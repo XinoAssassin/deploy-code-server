@@ -1,9 +1,6 @@
-# Use the official Node.js image as the source for the Node.js toolchain.
-FROM node:24-trixie AS node-runtime
-
-# Preserve the users, entrypoint, and runtime environment from the official code-server image.
 FROM ghcr.io/coder/code-server:latest
 
+ARG NODE_MAJOR=24
 ARG CLAUDE_CODE_CHANNEL=stable
 
 USER root
@@ -45,6 +42,34 @@ RUN apt-get update \
     && ln -sf /usr/bin/batcat /usr/local/bin/bat \
     && rm -rf /var/lib/apt/lists/*
 
+# Install the latest official Node.js release from the selected major version.
+RUN set -eux; \
+    case "$(dpkg --print-architecture)" in \
+        amd64) node_arch='x64' ;; \
+        arm64) node_arch='arm64' ;; \
+        *) echo 'Unsupported architecture' >&2; exit 1 ;; \
+    esac; \
+    node_version="$( \
+        curl -fsSL https://nodejs.org/dist/index.json \
+            | jq -er --arg prefix "v${NODE_MAJOR}." \
+                '[.[] | select(.version | startswith($prefix))][0].version' \
+    )"; \
+    node_archive="node-${node_version}-linux-${node_arch}.tar.xz"; \
+    curl -fsSL "https://nodejs.org/dist/${node_version}/${node_archive}" \
+        -o "/tmp/${node_archive}"; \
+    curl -fsSL "https://nodejs.org/dist/${node_version}/SHASUMS256.txt" \
+        -o /tmp/SHASUMS256.txt; \
+    awk -v file="$node_archive" '$2 == file { print }' /tmp/SHASUMS256.txt \
+        | sha256sum -c -; \
+    tar -xJf "/tmp/${node_archive}" \
+        -C /usr/local \
+        --strip-components=1 \
+        --no-same-owner; \
+    rm -f "/tmp/${node_archive}" /tmp/SHASUMS256.txt; \
+    node --version; \
+    npm --version; \
+    npx --version
+
 # Install Claude Code with the official native installer and keep it outside the mounted home directory.
 RUN install_home="$(mktemp -d)" \
     && curl -fsSL https://claude.ai/install.sh -o /tmp/install-claude.sh \
@@ -56,19 +81,18 @@ RUN install_home="$(mktemp -d)" \
     && rm -rf "$install_home" /tmp/install-claude.sh \
     && claude --version
 
-# Copy Node.js, npm, npx, Corepack, and native module headers from the official Node.js image.
-COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
-COPY --from=node-runtime /usr/local/bin/npm /usr/local/bin/npm
-COPY --from=node-runtime /usr/local/bin/npx /usr/local/bin/npx
-COPY --from=node-runtime /usr/local/lib/node_modules/ /usr/local/lib/node_modules/
-COPY --from=node-runtime /usr/local/include/node/ /usr/local/include/node/
-
 # Store user-installed Node.js packages in the persistent home directory.
 ENV NPM_CONFIG_PREFIX=/home/coder/.local \
     PATH=/home/coder/.local/bin:${PATH}
 
 # Install Corepack, enable the pnpm and Yarn shims, and verify the Node.js toolchain.
-RUN npm install --global --prefix /usr/local --no-audit --no-fund corepack@latest \
+RUN rm -f \
+        /usr/local/bin/corepack \
+        /usr/local/bin/pnpm \
+        /usr/local/bin/pnpx \
+        /usr/local/bin/yarn \
+        /usr/local/bin/yarnpkg \
+    && npm install --global --prefix /usr/local --no-audit --no-fund corepack@latest \
     && corepack enable \
     && node --version \
     && npm --version \
