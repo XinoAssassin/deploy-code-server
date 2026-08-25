@@ -121,7 +121,7 @@ Build the image with Node.js 24 and the default Claude Code `stable` channel:
 
 ```bash
 docker build --pull \
-  --tag deploy-code-server:local \
+  --tag code-server-with-tools:local \
   .
 ```
 
@@ -130,7 +130,7 @@ Build with the faster-moving `latest` channel:
 ```bash
 docker build --pull \
   --build-arg CLAUDE_CODE_CHANNEL=latest \
-  --tag deploy-code-server:local \
+  --tag code-server-with-tools:local \
   .
 ```
 
@@ -152,7 +152,7 @@ docker run --detach \
   --volume code-server-home:/home/coder \
   --volume /absolute/path/to/workspace:/develop \
   --workdir /develop \
-  deploy-code-server:local
+  code-server-with-tools:local
 ```
 
 Open:
@@ -166,7 +166,7 @@ For production, use your own Compose or TrueNAS configuration and reference the 
 ```yaml
 services:
   code-server:
-    image: ghcr.io/<github-owner>/deploy-code-server:latest
+    image: ghcr.io/<github-owner>/code-server-with-tools:latest
 ```
 
 ## Startup initialization
@@ -218,7 +218,7 @@ linux/amd64
 Images are published to:
 
 ```text
-ghcr.io/<github-owner>/deploy-code-server
+ghcr.io/<github-owner>/code-server-with-tools
 ```
 
 Primary image tags:
