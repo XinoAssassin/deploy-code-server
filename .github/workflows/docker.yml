@@ -20,7 +20,7 @@ on:
   schedule:
     # Check every day at 09:17 Asia/Hong_Kong (01:17 UTC).
     # Scheduled runs build only when a base image changes, except for a forced weekly refresh.
-    - cron: "17 1 * * *"
+    - cron: "17 1 * * 3"
 
 permissions:
   contents: read
